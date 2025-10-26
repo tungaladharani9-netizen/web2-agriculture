@@ -39,19 +39,20 @@ try {
     // Handle image upload
     $imagePath = null;
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = 'uploads/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
+        $uploadDirFs = __DIR__ . '/../uploads/';
+        if (!is_dir($uploadDirFs)) {
+            mkdir($uploadDirFs, 0755, true);
         }
 
         $fileExtension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
         $fileName = uniqid() . '.' . $fileExtension;
-        $imagePath = $uploadDir . $fileName;
+        $publicPath = 'uploads/' . $fileName;
 
-        if (!move_uploaded_file($_FILES['image']['tmp_name'], $imagePath)) {
+        if (!move_uploaded_file($_FILES['image']['tmp_name'], $uploadDirFs . $fileName)) {
             echo json_encode(['success' => false, 'message' => 'Failed to upload image']);
             exit;
         }
+        $imagePath = $publicPath;
     }
 
     // Insert product into database
